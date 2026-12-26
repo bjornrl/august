@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>August – prototype</title>
+<style>
+:root{--ink:#1c1c1c;--red:#fb4539;--line:#e3e3e3;--soft:#f6f5f3;--mute:#6b6b6b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:300;color:var(--ink);background:#fff;line-height:1.55;font-size:16px}
+a{color:inherit}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line)}
+.bar{max-width:1180px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:28px}
+.logo{font-size:26px;font-weight:400;text-decoration:none;letter-spacing:-.3px;position:relative;padding-right:12px;white-space:nowrap}
+.logo::after{content:"";position:absolute;right:0;top:4px;width:9px;height:9px;border-radius:50%;background:var(--ink)}
+nav{display:flex;gap:22px;flex:1;flex-wrap:wrap}
+nav a{text-decoration:none;font-weight:400;font-size:15px;padding:6px 0;border-bottom:2px solid transparent;white-space:nowrap}
+nav a:hover,nav a.on{border-bottom-color:var(--ink)}
+.menu{display:none;background:none;border:0;font-size:24px;cursor:pointer;padding:4px 8px;margin-left:auto}
+main{max-width:1180px;margin:0 auto;padding:0 24px 80px}
+.view{display:none}.view.on{display:block}
+.hero{background:var(--ink);color:#f9f9f9;margin:0 -24px;padding:64px 24px 56px;text-align:center}
+.hero h1{font-size:40px;font-weight:400;margin:0 0 10px}
+.hero p{margin:0 auto;max-width:620px;font-size:18px;opacity:.85}
+.search{margin:28px auto 0;max-width:560px;position:relative}
+.search input{width:100%;font:inherit;font-size:17px;padding:14px 18px;border:0;border-radius:2px;background:#fff;color:var(--ink)}
+#results{max-width:560px;margin:8px auto 0;text-align:left;background:#fff;color:var(--ink);border-radius:2px;display:none}
+#results a{display:block;padding:10px 18px;text-decoration:none;border-bottom:1px solid var(--line)}
+#results a:hover{background:var(--soft)}
+#results small{color:var(--mute);display:block}
+h2{color:var(--red);font-weight:400;font-size:26px;margin:56px 0 14px}
+h3{font-weight:400;font-size:19px;margin:0 0 6px}
+.lead{font-size:20px;max-width:760px;margin:36px 0 0}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.quick a{display:flex;gap:14px;align-items:center;padding:18px;border:1px solid var(--ink);text-decoration:none;font-weight:400}
+.quick a:hover{background:var(--ink);color:#fff}
+.quick a:hover svg{stroke:#fff}
+.quick svg,.card svg{stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.quick small{display:block;font-weight:300;opacity:.75}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.card{text-decoration:none;display:block;text-align:center;padding:26px 18px 22px;border:1px solid var(--line)}
+.card:hover{border-color:var(--ink)}
+.card svg{width:120px;height:96px;margin-bottom:12px}
+.card b{font-weight:400;font-size:19px;text-decoration:underline;text-underline-offset:4px}
+.card p{margin:8px 0 0;color:var(--mute);font-size:15px}
+.who{border:1px dashed var(--mute);padding:22px;background:var(--soft);max-width:760px}
+.tag{display:inline-block;font-size:12px;font-weight:400;letter-spacing:.4px;text-transform:uppercase;border:1px solid var(--ink);padding:2px 8px;margin-bottom:8px}
+.cols{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 36px}
+.item{border-top:1px solid var(--ink);padding:16px 0 6px}
+.item p{margin:0 0 8px}
+.item ul{margin:6px 0 10px;padding-left:20px}
+.go{font-weight:400;font-size:15px}
+details{border-top:1px solid var(--line);padding:12px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:400;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font-size:22px;line-height:1}
+details[open] summary::after{content:"–"}
+details ul{padding-left:20px;margin:10px 0}
+.note{background:var(--soft);padding:14px 18px;border-left:3px solid var(--red);max-width:760px;margin:18px 0}
+.pill{display:inline-block;border:1px solid var(--ink);border-radius:20px;padding:5px 13px;margin:0 6px 8px 0;text-decoration:none;font-size:15px}
+.pill:hover{background:var(--ink);color:#fff}
+footer{border-top:1px solid var(--line);text-align:center;padding:28px 24px;color:var(--mute);font-size:14px}
+.proto{background:var(--red);color:#fff;text-align:center;font-size:14px;font-weight:400;padding:6px 12px}
+@media(max-width:860px){
+ .quick,.cards,.cols{grid-template-columns:1fr}
+ nav{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid var(--line);padding:8px 24px 16px;flex-direction:column;gap:6px}
+ nav.open{display:flex}.menu{display:block}
+ .hero h1{font-size:30px}
+}
+</style>
+</head>
+<body>
+<div class="proto">Prototype av ny struktur for August. Innholdet er forkortet, og fulltekst ligger fortsatt i dagens August.</div>
+<header><div class="bar">
+ <a class="logo" href="#hjem">August</a>
+ <button class="menu" aria-label="Meny" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
+ <nav>
+  <a href="#prosjekt">Jobbe i prosjekt</a>
+  <a href="#kontoret">Kontoret</a>
+  <a href="#verktoy">Verktøy og ressurser</a>
+  <a href="#kultur">Kultur og utvikling</a>
+  <a href="#synlighet">Synlighet</a>
+ </nav>
+</div></header>
+
+<main>
+<!-- HJEM -->
+<section class="view" id="hjem">
+ <div class="hero">
+  <h1>Hva trenger du i dag?</h1>
+  <p>Rutiner, maler og verktøy for alle i Comte.</p>
+  <div class="search"><input id="q" type="search" placeholder="Søk, for eksempel plotter, utlegg eller tilbudsmal" autocomplete="off"></div>
+  <div id="results"></div>
+ </div>
+
+ <h2>Det du oftest trenger</h2>
+ <div class="quick">
+  <a href="#kontoret/utlegg"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="12"/><path d="M17 10v7l5 3"/></svg><span>Føre timer og utlegg<small>Harvest</small></span></a>
+  <a href="#prosjekt/oppstart"><svg width="34" height="34" viewBox="0 0 34 34"><path d="M6 28 17 5l11 23-11-6z"/></svg><span>Starte et prosjekt<small>Sjekklista for oppstart</small></span></a>
+  <a href="#kultur/force"><svg width="34" height="34" viewBox="0 0 34 34"><rect x="7" y="4" width="20" height="26"/><path d="M11 11h12M11 16h12M11 21h7"/></svg><span>Maler for tilbud og pitch<small>The Force</small></span></a>
+  <a href="#kontoret/lunsj"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="18" r="9"/><path d="M5 30h24M11 5v5M17 4v6M23 5v5"/></svg><span>Bestille lunsj<small>Til deg selv eller kunder</small></span></a>
+  <a href="#kontoret/teknisk"><svg width="34" height="34" viewBox="0 0 34 34"><rect x="5" y="13" width="24" height="11"/><path d="M10 13V5h14v8M10 20h14v9H10z"/></svg><span>Printer og plotter<small>Installere og feilsøke</small></span></a>
+  <a href="https://sites.google.com/comte.no/august/start" target="_blank" rel="noopener"><svg width="34" height="34" viewBox="0 0 34 34"><rect x="4" y="6" width="26" height="17"/><path d="M12 29h10M17 23v6"/></svg><span>Mandagsmøtet<small>Ukens presentasjon</small></span></a>
+ </div>
+
+ <h2>Finn fram</h2>
+ <div class="cards">
+  <a class="card" href="#prosjekt"><svg viewBox="0 0 120 96"><path d="M14 16c30-8 62-8 92 0v60c-30-8-62-8-92 0z"/><path d="M26 44v14M34 38v20M42 48v10M58 30h18v12H58zM84 30h14M84 36h14M56 56h22v8H56zM84 52l10 6-10 6"/></svg><b>Jobbe i prosjekt</b><p>Prosess, roller, tips og metodebank</p></a>
+  <a class="card" href="#kontoret"><svg viewBox="0 0 120 96"><path d="M20 84V34l40-22 40 22v50z"/><path d="M50 84V60h20v24M34 46h14v12H34zM72 46h14v12H72z"/></svg><b>Kontoret</b><p>Rutiner, utstyr, teknisk, HMS og innkjøp</p></a>
+  <a class="card" href="#verktoy"><svg viewBox="0 0 120 96"><rect x="16" y="14" width="88" height="68"/><circle cx="26" cy="24" r="2.5"/><circle cx="35" cy="24" r="2.5"/><circle cx="44" cy="24" r="2.5"/><path d="M16 34h88M28 46h20v14H28zM56 46h36M56 54h36M28 70h64"/></svg><b>Verktøy og ressurser</b><p>Lenkesamling, KI-hjelp og designguide</p></a>
+  <a class="card" href="#kultur"><svg viewBox="0 0 120 96"><circle cx="60" cy="40" r="22"/><path d="M52 62h16v10H52zM54 78h12M60 8v6M26 40h-6M100 40h-6M36 16l4 4M84 16l-4 4M52 40l6 6 10-12"/></svg><b>Kultur og utvikling</b><p>FRI, The Force, læring og kalender</p></a>
+  <a class="card" href="#synlighet"><svg viewBox="0 0 120 96"><path d="M22 40v16h14l30 18V22L36 40z"/><path d="M78 38c6 4 6 16 0 20M88 28c12 10 12 30 0 40"/></svg><b>Synlighet</b><p>Branding, sosiale medier og nyhetsbrev</p></a>
+  <a class="card" href="#kontoret/handbok"><svg viewBox="0 0 120 96"><path d="M60 22c-12-8-28-8-40-4v56c12-4 28-4 40 4 12-8 28-8 40-4V18c-12-4-28-4-40 4zM60 22v56"/></svg><b>Comte-håndboka</b><p>Personalhåndbok og regler alle skal kjenne</p></a>
+ </div>
+
+ <h2>Hvem jobber med hva</h2>
+ <div class="who"><span class="tag">Forslag, ikke koblet til ennå</span>
+  <h3>Ukens bemanning fra Forecast</h3>
+  <p>Her kan en liste vise hvem som er planlagt på hvilke prosjekter denne uka. Dataene hentes hver natt fra Forecast til et regneark, slik at ingen ser enkeltpersoners førte timer.</p>
+ </div>
+</section>
+
+<!-- PROSJEKT -->
+<section class="view" id="prosjekt">
+ <p class="lead">Alt du trenger for å styre et prosjekt: prosessen vår, rollene, erfaringene og metodene.</p>
+
+ <h2 id="prosjekt/prosess">Vår prosess</h2>
+ <p>Tre faste aktiviteter i hvert prosjekt, og en kort avsjekk mellom prosjektlederne hver mandag.</p>
+ <details id="prosjekt/oppstart" open><summary>1. Oppstart</summary>
+  <ul>
+   <li><b>Få opp prosjektriggen:</b> prosjektet opprettes i Forecast og Harvest, prosjektmappe på Drive, Chat-rom, løpende referat og eventuelt reisebudsjett.</li>
+   <li><b>Intern kick-off:</b> bli kjent, forstå kunden og prosjektet, fordel roller, og avklar hvem som er støtteteam.</li>
+   <li><b>Sett ambisjoner og mål sammen med kunden:</b> ett langsiktig mål og noen nære resultater, samlet i prosjektplakaten.</li>
+   <li><b>Oppdater framdriftsplanen</b> og få den godkjent av kunden.</li>
+  </ul>
+ </details>
+ <details><summary>2. Midtveisevaluering</summary>
+  <ul>
+   <li><b>Resultater:</b> er vi på rett vei mot målene, og utfordrer vi kunden og oss selv?</li>
+   <li><b>Team:</b> hva fungerer i samarbeidet, og hva bør vi gjøre annerledes?</li>
+   <li><b>Mersalg og muligheter:</b> hva kan vi jobbe videre med hos kunden?</li>
+  </ul>
+ </details>
+ <details><summary>3. Sluttevaluering og deling</summary>
+  <ul>
+   <li>Kunden får en kort spørreundersøkelse.</li>
+   <li>Teamet går gjennom de samme tre temaene som midtveis, pluss beste minne fra prosjektet.</li>
+   <li><b>Deling:</b> hva deler vi internt, på LinkedIn og som case på comte.no, og hvem skriver referansecasen?</li>
+   <li>Legg inn påminnelser om å følge opp kunden, og før alle leads inn i pipeline.</li>
+  </ul>
+ </details>
+ <p><a class="go" href="https://sites.google.com/comte.no/august/prosjektstyring/v%C3%A5r-prosess" target="_blank" rel="noopener">Les hele prosessen med maler →</a></p>
+
+ <h2 id="prosjekt/roller">Roller og ansvar</h2>
+ <div class="cols">
+  <div class="item"><h3>Prosjektleder</h3><p>Struktur, kommunikasjon med kunde og team, budsjett og framdrift.</p></div>
+  <div class="item"><h3>Fagansvarlig eller ekspert</h3><p>Veiledning og sparring, med tre faste kontaktpunkter: før, midtveis og etter.</p></div>
+  <div class="item"><h3>Prosjektteam</h3><p>Jobber aktivt i prosjektet og er del av den daglige informasjonsflyten.</p></div>
+  <div class="item"><h3>Støtteteam</h3><p>Involveres på forespørsel fra prosjektleder eller team.</p></div>
+ </div>
+
+ <h2 id="prosjekt/tips">Tips og triks</h2>
+ <p>Typiske utfordringer vi har møtt siden 2007, og hva som reduserer risikoen.</p>
+ <details><summary>Scope creep</summary><ul><li>Omforent beskrivelse av rammer og mål ved oppstart.</li><li>Skriftliggjør endringer, og vær åpen med kunden om hva som må prioriteres bort.</li></ul></details>
+ <details><summary>Kunden er ikke klar for endring</summary><ul><li>Vurder modenhet og endringsvilje ved oppstart.</li><li>Sikre eierskap hos beslutningstakere før dere setter i gang mange aktiviteter.</li></ul></details>
+ <details><summary>Samskaping oppleves som skinnprosess</summary><ul><li>Utfordre kunden på format og formål med involveringen.</li><li>Lever i et format det er lett å jobbe videre med.</li></ul></details>
+ <details><summary>Å finne opp hjulet på nytt</summary><ul><li>Gå grundig gjennom hva som er gjort på feltet før dere går videre.</li></ul></details>
+ <details><summary>Tid til å modnes</summary><ul><li>Inviter relevante aktører tidlig inn i analyse og samskaping.</li><li>La beslutningstakere gjøre seg opp en mening før retningen bestemmes.</li></ul></details>
+ <details><summary>Når budsjettet ser ut til å sprekke</summary><ul><li>Steg 1: identifiser sprekken tidligst mulig.</li><li>Steg 2: se om planlagte aktiviteter kan flyttes eller reduseres.</li><li>Steg 3: finn årsaken, og om ansvaret ligger hos oss eller oppdragsgiver.</li><li>Steg 4: forsøk å utvide rammene sammen med kontraktsansvarlig.</li></ul></details>
+ <p><a class="go" href="https://sites.google.com/comte.no/august/prosjektstyring/tips-og-triks" target="_blank" rel="noopener">Les alle tipsene →</a></p>
+
+ <h2 id="prosjekt/metodebank">Metodebanken</h2>
+ <p>Metoder, maler og fag. I dag et eget nettsted, her foreslått som en del av samme inngang.</p>
+ <p><a class="go" href="https://sites.google.com/comte.no/prosjektkvalitet/hjem" target="_blank" rel="noopener">Åpne Metodebanken →</a></p>
+</section>
+
+<!-- KONTORET -->
+<section class="view" id="kontoret">
+ <p class="lead">Praktisk informasjon om hverdagen på kontoret. Dagens lange side er delt i emner.</p>
+
+ <h2 id="kontoret/pa-kontoret">På kontoret</h2>
+ <div class="cols">
+  <div class="item"><h3>Rent og pent</h3><p>Alle rydder etter seg, og tar et ekstra tak når det trengs.</p></div>
+  <div class="item"><h3>Frukt, kaffe og kjøkken</h3><p>Fast fruktbudsjett per uke. Alle kan handle inn med felleskortet.</p></div>
+  <div class="item"><h3>Stengerutiner</h3><p>Persienner, vinduer og dører, kjøkkenutstyr, lys, alarm og ytterdør.</p></div>
+  <div class="item" id="kontoret/lunsj"><h3>Lunsj</h3><p>Meld deg på i lunsjappen innen kvelden før. Lunsj til kunder bestilles i egen app, og større bestillinger sendes på e-post.</p></div>
+ </div>
+
+ <h2 id="kontoret/utstyr">Utstyr</h2>
+ <div class="cols">
+  <div class="item"><h3>El-sykler</h3><p>To sykler til fri bruk. Book i Chat-tråden.</p></div>
+  <div class="item"><h3>Foto og film</h3><p>Kompaktkamera, videokamera med trådløse mikrofoner, stativ, lys og gimbal.</p></div>
+  <div class="item"><h3>Felles iPad og Macer</h3><p>Én iPad Pro med penn og to felles iMacer.</p></div>
+ </div>
+
+ <h2 id="kontoret/teknisk">Teknisk</h2>
+ <details><summary>Nettverk</summary><ul><li>Eget nettverk for ansatte og et gjestenettverk for besøkende.</li></ul></details>
+ <details><summary>Installere printer</summary><ul><li>Du må være på ansattnettverket. Legg til med IP-adresse i systeminnstillingene.</li></ul></details>
+ <details><summary>Installere plotter</summary><ul><li>Plotteren må være på. Last ned driver fra produsenten og legg til med IP-adresse.</li></ul></details>
+ <details><summary>Fargene på plotten er feil</summary><ul><li>Kjør dysesjekk, rens de fargene som mangler, og kjør sjekken på nytt.</li></ul></details>
+ <details><summary>Toner, blekk og rekvisita</summary><ul><li>Oversikt over hvor papir, toner, blekk og skrivesaker står.</li></ul></details>
+ <div class="note"><b>Pålogginger:</b> i prototypen er alle passord tatt ut. Forslaget er at de flyttes til et passordhvelv, og at August bare lenker dit.</div>
+
+ <h2 id="kontoret/hms">HMS og sikkerhet</h2>
+ <div class="cols">
+  <div class="item"><h3>Førstehjelp</h3><p>Hvor utstyret står, og hvem du melder fra til når noe er brukt.</p></div>
+  <div class="item"><h3>Brann</h3><p>Slukkeutstyr, rømningsveier og møteplass.</p></div>
+  <div class="item"><h3>Datasikkerhet</h3><p>Sikkerhetsinstruks og styringsdokument for datasikkerhet.</p></div>
+ </div>
+
+ <h2 id="kontoret/utlegg">Innkjøp og utlegg</h2>
+ <div class="cols">
+  <div class="item"><h3>Tre måter å kjøpe på</h3><p>Firmakort, eget kort som ansattutlegg, eller bestilling mot faktura. Ta alltid vare på kvitteringen.</p></div>
+  <div class="item"><h3>Når du har lagt ut</h3><p>Utlegg og kjøregodtgjørelse føres i Harvest på riktig prosjekt, med forklaring og bilde av kvitteringen.</p></div>
+  <div class="item"><h3>Firmakortet</h3><p>Kvittering sendes på e-post med hvem, hva, hvorfor, sum og prosjekt.</p></div>
+  <div class="item"><h3>Leverandører og kontakter</h3><p>Vaktmester, renhold, elektriker, printer, plotterpapir og kontorutstyr.</p></div>
+ </div>
+
+ <h2 id="kontoret/handbok">Comte-håndboka</h2>
+ <p>Personalhåndboka med rutiner og regler alle i Comte skal kjenne.</p>
+ <p><a class="go" href="https://sites.google.com/comte.no/august/rutiner/comte-h%C3%A5ndboka" target="_blank" rel="noopener">Åpne håndboka →</a> &nbsp; <a class="go" href="https://sites.google.com/comte.no/august/rutiner/kontorrutiner" target="_blank" rel="noopener">Alle kontorrutiner i dagens August →</a></p>
+</section>
+
+<!-- VERKTØY -->
+<section class="view" id="verktoy">
+ <p class="lead">Verktøyene vi bruker, og lenkene du husker du brukte en gang.</p>
+
+ <h2 id="verktoy/ki">KI-hjelpen</h2>
+ <p>Seks innganger etter hva du skal gjøre.</p>
+ <div class="cols">
+  <div class="item"><h3>Utvikle konsept</h3><p>Fra brief til ideer.</p></div>
+  <div class="item"><h3>Bygg digitalt produkt</h3><p>Fra Figma til kjørende prototype.</p></div>
+  <div class="item"><h3>Planlegg workshop</h3><p>Fra KI-utkast til FigJam.</p></div>
+  <div class="item"><h3>Lag presentasjon</h3><p>Fra utkast til ferdige lysbilder.</p></div>
+  <div class="item"><h3>Finn kunnskap</h3><p>Metoder og tidligere prosjekter.</p></div>
+  <div class="item"><h3>Lag visualisering</h3><p>Bilder, diagrammer og film.</p></div>
+ </div>
+ <div class="note">I dagens August har disse kortene ingen lenker bak seg. De trenger innhold for at siden skal være nyttig.</div>
+
+ <h2 id="verktoy/ressurser">Ressurser</h2>
+ <p><b>Design og koding</b></p>
+ <a class="pill" href="https://evernote.design/" target="_blank" rel="noopener">Evernote Design</a><a class="pill" href="https://www.w3schools.com/" target="_blank" rel="noopener">W3Schools</a>
+ <p><b>Bilder og illustrasjon</b></p>
+ <a class="pill" href="https://pixlr.com/" target="_blank" rel="noopener">Pixlr</a><a class="pill" href="https://www.photopea.com/" target="_blank" rel="noopener">Photopea</a><a class="pill" href="https://ezgif.com/" target="_blank" rel="noopener">EZGif</a><a class="pill" href="https://unsplash.com/" target="_blank" rel="noopener">Unsplash</a><a class="pill" href="https://thenounproject.com/" target="_blank" rel="noopener">The Noun Project</a><a class="pill" href="https://undraw.co/illustrations" target="_blank" rel="noopener">unDraw</a>
+ <p><b>Farger og tilgjengelighet</b></p>
+ <a class="pill" href="https://coolors.co/" target="_blank" rel="noopener">Coolors</a><a class="pill" href="https://usecontrast.com/" target="_blank" rel="noopener">Contrast</a><a class="pill" href="https://accessible-colors.com/" target="_blank" rel="noopener">Accessible Colors</a><a class="pill" href="https://www.funkify.org/" target="_blank" rel="noopener">Funkify</a>
+ <p><b>Språk og skriving</b></p>
+ <a class="pill" href="https://ordbokene.no/" target="_blank" rel="noopener">Norsk ordbok</a><a class="pill" href="https://naob.no/" target="_blank" rel="noopener">NAOB</a><a class="pill" href="https://www.synonymer.no/" target="_blank" rel="noopener">Synonymer</a>
+ <p><a class="go" href="https://sites.google.com/comte.no/august/rutiner/ressurser" target="_blank" rel="noopener">Se hele ressurslista →</a></p>
+
+ <h2 id="verktoy/designguide">Designguide</h2>
+ <p>Comte Bureaus designguide med logo, farger og typografi.</p>
+ <p><a class="go" href="https://sites.google.com/comte.no/august/start" target="_blank" rel="noopener">Åpne fra dagens August →</a></p>
+</section>
+
+<!-- KULTUR -->
+<section class="view" id="kultur">
+ <p class="lead">Det som gjør oss bedre over tid: egne ideer, salg, læring og kreativitet.</p>
+
+ <h2 id="kultur/fri">FRI</h2>
+ <p>FRI skal gjøre oss til en mer proaktiv organisasjon. Ideene skal være ambisiøse uten å være urealistiske, relevante for ambisjonene og kompetansen vår, og mulige å teste og videreutvikle.</p>
+ <p><a class="go" href="https://sites.google.com/comte.no/august/fri" target="_blank" rel="noopener">Les om FRI og send inn en idé →</a></p>
+
+ <h2 id="kultur/force">The Force</h2>
+ <p>Alt for salg og tilbud, samlet på ett sted.</p>
+ <div class="cols">
+  <div class="item"><h3>Mal for tilbud 2.0</h3><p>Utgangspunktet for nye tilbud.</p></div>
+  <div class="item"><h3>Mal for salgs- og pitchepresentasjon</h3><p>Lysbilder klare til tilpasning.</p></div>
+  <div class="item"><h3>Pipeline</h3><p>Leads og muligheter vi følger opp.</p></div>
+  <div class="item"><h3>Referansecaser</h3><p>Nyere caser, fra omtrent 2019.</p></div>
+  <div class="item"><h3>Boomerang-modellen</h3><p>Den nye prosessen for salg.</p></div>
+ </div>
+ <p><a class="go" href="https://sites.google.com/comte.no/august/alt-fra-the-force" target="_blank" rel="noopener">Åpne dokumentene →</a></p>
+
+ <h2 id="kultur/laering">Læringsverksted</h2>
+ <p>Faglig påfyll og deling på tvers av prosjekter.</p>
+
+ <h2 id="kultur/kalender">Kalender til kreativitet</h2>
+ <p>Felles kalender for det som skjer. Foreslås med en kort forklaring over selve kalenderen.</p>
+ <p><a class="go" href="https://sites.google.com/comte.no/august/kalender-til-kreativitet" target="_blank" rel="noopener">Åpne kalenderen →</a></p>
+</section>
+
+<!-- SYNLIGHET -->
+<section class="view" id="synlighet">
+ <p class="lead">Når vi viser fram hvem vi er og hva vi får til, får vi jobbe med viktigere prosjekter og tiltrekker oss bra folk. Alle kan bidra med innhold.</p>
+ <h2 id="synlighet/kanaler">Kanalene våre</h2>
+ <div class="cols">
+  <div class="item"><h3>LinkedIn</h3><p>Best for å nå fagfolk og kunder: prosjektnyheter, bilder og ting vi er stolte av.</p></div>
+  <div class="item"><h3>Instagram</h3><p>Følges av mange i bransjen og studenter. Bra for det visuelle og det som skjer nå.</p></div>
+  <div class="item"><h3>Facebook</h3><p>Følges mest av venner og kjente.</p></div>
+  <div class="item"><h3>Medium</h3><p>Artikler som kan deles videre andre steder.</p></div>
+  <div class="item"><h3>comte.no</h3><p>Caser for prosjektene våre.</p></div>
+  <div class="item"><h3>Nyhetsbrev</h3><p>Vi gir bort verktøy og deler interessante lenker.</p></div>
+ </div>
+ <p><a class="go" href="https://sites.google.com/comte.no/august/branding-og-some" target="_blank" rel="noopener">Les mer om branding og SOME →</a></p>
+</section>
+</main>
+
+<footer>#ThinkPeople #RøskOpp · Prototype laget for intern vurdering</footer>
+
+<script>
+const views=[...document.querySelectorAll('.view')];
+const names={hjem:'Hjem',prosjekt:'Jobbe i prosjekt',kontoret:'Kontoret',verktoy:'Verktøy og ressurser',kultur:'Kultur og utvikling',synlighet:'Synlighet'};
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1))||'hjem';
+  const v=h.split('/')[0];
+  const view=document.getElementById(v)||document.getElementById('hjem');
+  views.forEach(x=>x.classList.toggle('on',x===view));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+view.id));
+  document.querySelector('nav').classList.remove('open');
+  const t=h.includes('/')&&document.getElementById(h);
+  if(t){if(t.tagName==='DETAILS')t.open=true;setTimeout(()=>{const y=t.getBoundingClientRect().top+scrollY-70;scrollTo({top:y})},0)}else scrollTo({top:0});
+}
+addEventListener('hashchange',route);route();
+
+// Søk: bygger en indeks av overskrifter, kort og sammendrag
+const idx=[];
+views.forEach(v=>{
+  if(v.id==='hjem')return;let sec=v.id;
+  v.querySelectorAll('h2,h3,summary').forEach(el=>{
+    if(el.tagName==='H2'&&el.id)sec=el.id;
+    const box=el.tagName==='SUMMARY'?el.parentElement:el.closest('.item')||el;
+    const anchor=(el.tagName==='SUMMARY'&&box.id)?box.id:sec;
+    idx.push({t:el.textContent.trim(),body:box.textContent.toLowerCase(),href:'#'+anchor,where:names[v.id]});
+  });
+});
+const q=document.getElementById('q'),res=document.getElementById('results');
+q.addEventListener('input',()=>{
+  const s=q.value.trim().toLowerCase();
+  if(s.length<2){res.style.display='none';return}
+  const hits=idx.filter(i=>i.body.includes(s)).slice(0,7);
+  res.innerHTML=hits.length?hits.map(i=>`<a href="${i.href}">${i.t}<small>${i.where}</small></a>`).join(''):'<a>Ingen treff</a>';
+  res.style.display='block';
+});
+</script>
+</body>
+</html>
