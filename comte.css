@@ -1,0 +1,106 @@
+/* Comte felles stil, versjon 0.1
+   Kilde: CB-LIBRARY i Figma, siden «comte 2026 // General brand assets» (type og farger),
+   og fargenavnene i koden til comte.no. Endre verdier her, ikke i hvert verktøy.
+   Skriftene lastes fra Google Fonts: Manrope 800, Playfair Display 400, Source Sans 3 300/400/700. */
+
+:root{
+  /* Primær og bakgrunn */
+  --c-gronn:#1F3A32; --c-sort:#242423; --c-korall:#F27887; --c-rod:#FF5252; --c-kritt:#F9F9ED;
+  /* Sekundær */
+  --c-gull:#CFAF46; --c-dempet-gronn:#4F7C6C; --c-kjolig-bla:#5A7482; --c-indigo:#4F537A;
+  --c-varm-gra:#676160; --c-lys-gra:#C2B7B6; --c-krem:#FBF6EF; --c-rosa:#FFD9D2;
+  /* Aksent, brukes sparsomt */
+  --c-gul:#FFFF00; --c-lys-gul:#FFFF5A; --c-gulgronn:#C7CC00; --c-dyp-rod:#C50E29;
+
+  /* Roller. Et tema bytter bare disse tre. */
+  --bg:var(--c-kritt); --fg:var(--c-sort); --aksent:var(--c-rod);
+  --flate:color-mix(in srgb,var(--fg) 5%,var(--bg));
+  --strek:color-mix(in srgb,var(--fg) 16%,var(--bg));
+  --dempet:color-mix(in srgb,var(--fg) 62%,var(--bg));
+
+  /* Skrift */
+  --f-tittel:"Manrope",system-ui,sans-serif;
+  --f-ingress:"Playfair Display",Georgia,serif;
+  --f-tekst:"Source Sans 3","Source Sans Pro",system-ui,sans-serif;
+
+  --t-hoved:clamp(2.75rem,8vw,6.75rem);
+  --t-tittel:clamp(1.75rem,4vw,3.25rem);
+  --t-under:1.375rem;
+  --t-ingress:clamp(1.25rem,2.2vw,1.5rem);
+  --t-tekst:1.0625rem;
+  --t-liten:.9375rem;
+  --t-merke:.75rem;
+
+  /* 8-punkts rutenett */
+  --a1:8px; --a2:16px; --a3:24px; --a4:32px; --a6:48px; --a8:64px; --a12:96px;
+  --bredde:1200px; --lesebredde:68ch; --radius:2px;
+}
+
+/* De ti fargekombinasjonene fra biblioteket */
+[data-tema="trygg-tillit"]{--bg:#1F3A32;--fg:#F9F9ED;--aksent:#CFAF46}
+[data-tema="bubblegum-mykt"]{--bg:#FFD9D2;--fg:#712B13;--aksent:#F27887}
+[data-tema="ren-innovasjon"]{--bg:#F9F9ED;--fg:#1F3A32;--aksent:#4F7C6C}
+[data-tema="serios-framtid"]{--bg:#4F537A;--fg:#F9F9ED;--aksent:#FFFF5A}
+[data-tema="lek-og-energi"]{--bg:#F27887;--fg:#FBF6EF;--aksent:#1F3A32}
+[data-tema="jordet-tillit"]{--bg:#4F7C6C;--fg:#F9F9ED;--aksent:#FFD9D2}
+[data-tema="mykt-seriost"]{--bg:#FBF6EF;--fg:#1F3A32;--aksent:#F27887}
+[data-tema="dyp-lek"]{--bg:#1F3A32;--fg:#FFD9D2;--aksent:#FFFF5A}
+[data-tema="kjolig-trygghet"]{--bg:#5A7482;--fg:#F9F9ED;--aksent:#FFD9D2}
+[data-tema="varmt-og-klokt"]{--bg:#CFAF46;--fg:#1F3A32;--aksent:#FBF6EF}
+[data-tema]{background:var(--bg);color:var(--fg)}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 var(--t-tekst)/1.55 var(--f-tekst);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img,svg{max-width:100%}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{text-decoration-color:var(--aksent)}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+
+h1,h2,h3,p{margin:0}
+h1,.c-hoved{font:800 var(--t-hoved)/.95 var(--f-tittel);letter-spacing:-.02em;text-transform:uppercase}
+h2,.c-tittel{font:400 var(--t-tittel)/1.05 var(--f-tekst);letter-spacing:.01em;text-transform:uppercase}
+h3,.c-under{font:700 var(--t-under)/1.2 var(--f-tekst)}
+.c-ingress{font:400 var(--t-ingress)/1.3 var(--f-ingress);max-width:var(--lesebredde)}
+.c-merke{font:300 var(--t-merke)/1.2 var(--f-tekst);letter-spacing:.24em;text-transform:uppercase;color:var(--dempet)}
+.c-liten{font-size:var(--t-liten);color:var(--dempet)}
+.c-tekst > * + *{margin-top:var(--a2)}
+.c-tekst{max-width:var(--lesebredde)}
+
+.c-ramme{max-width:var(--bredde);margin:0 auto;padding:0 var(--a3)}
+.c-seksjon{padding:var(--a8) 0;border-top:1px solid var(--strek)}
+.c-rutenett{display:grid;gap:var(--a3);grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.c-rad{display:flex;flex-wrap:wrap;gap:var(--a1) var(--a2);align-items:center}
+
+/* Topp med ordmerke og prikk */
+.c-topp{display:flex;align-items:center;justify-content:space-between;gap:var(--a3);padding:var(--a3) 0}
+.c-ordmerke{display:inline-flex;align-items:flex-start;gap:6px;color:var(--fg);text-decoration:none}
+.c-ordmerke svg{height:22px;width:auto;fill:currentColor;display:block}
+.c-prikk{width:.6em;height:.6em;border-radius:50%;background:var(--aksent);display:inline-block;flex:none}
+
+/* Knapper og lenker */
+.c-knapp{display:inline-flex;align-items:center;gap:var(--a1);padding:12px 18px;border:1px solid var(--fg);border-radius:var(--radius);background:var(--fg);color:var(--bg);font-weight:700;text-decoration:none;cursor:pointer;line-height:1.2}
+.c-knapp:hover{background:var(--aksent);border-color:var(--aksent);color:var(--fg)}
+.c-knapp--lys{background:transparent;color:var(--fg)}
+.c-knapp--lys:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.c-pil::after{content:"→";margin-left:.4em}
+.c-pille{display:inline-block;padding:6px 12px;border:1px solid var(--strek);border-radius:var(--radius);font-size:var(--t-liten);text-decoration:none}
+.c-pille:hover,.c-pille[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+
+/* Kort */
+.c-kort{display:block;padding:var(--a3);border-top:1px solid var(--fg);text-decoration:none}
+.c-kort > * + *{margin-top:var(--a1)}
+a.c-kort:hover{background:var(--flate)}
+.c-flate{background:var(--flate);padding:var(--a3);border-radius:var(--radius)}
+.c-notis{border-left:3px solid var(--aksent);background:var(--flate);padding:var(--a2) var(--a3);max-width:var(--lesebredde)}
+
+/* Skjema */
+.c-felt{display:block;width:100%;padding:11px 12px;background:var(--flate);border:1px solid transparent;border-radius:var(--radius)}
+.c-felt:focus{border-color:var(--fg);outline:0}
+.c-etikett{display:block;margin-bottom:6px;font-size:var(--t-liten);color:var(--dempet)}
+
+.c-skjult{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (prefers-reduced-motion:no-preference){.c-knapp,.c-pille,.c-kort{transition:background .12s,color .12s,border-color .12s}}
+@media print{body{background:#fff;color:#000;font-size:11pt}.c-ikke-print{display:none!important}}

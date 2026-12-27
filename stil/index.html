@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comte stil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@800&family=Playfair+Display&family=Source+Sans+3:wght@300;400;700&display=swap">
+<link rel="stylesheet" href="/comte.css">
+<style>
+.prover{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:var(--a2)}
+.prove i{display:block;height:96px;border:1px solid var(--strek);border-radius:var(--radius)}
+.prove b{display:block;margin-top:8px;font-weight:700;font-size:var(--t-liten)}
+.prove span{font-size:var(--t-merke);letter-spacing:.08em;color:var(--dempet)}
+.temaer{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--a2)}
+.tema{padding:var(--a3);border-radius:var(--radius);display:grid;gap:var(--a1)}
+.linje{display:grid;grid-template-columns:140px 1fr;gap:var(--a3);padding:var(--a3) 0;border-top:1px solid var(--strek);align-items:baseline}
+@media (max-width:700px){.linje{grid-template-columns:1fr;gap:var(--a1)}}
+</style>
+</head>
+<body>
+<div class="c-ramme">
+ <header class="c-topp">
+  <a class="c-ordmerke" href="/" aria-label="Comte, til August"><svg viewBox="0 0 473.2 103.8" aria-hidden="true"><path d="M38.1773 21.0052C14.3312 21.0052 0 36.5667 0 62.3646C0 88.1625 14.3899 103.724 38.1773 103.724C54.9166 103.724 66.2522 94.967 71.6558 80.3521L59.9677 76.2103C57.6183 86.6833 50.2178 92.6002 37.8836 92.6002C22.0841 92.6002 12.6279 81.2988 12.6279 62.4238C12.6279 43.5487 22.0841 32.1882 37.8836 32.1882C48.7494 32.1882 55.5626 37.7501 58.8517 47.9273L70.8335 42.1878C64.9601 29.1705 54.3879 21.0643 38.1773 21.0643V21.0052ZM127.218 21.0052C103.372 21.0052 89.0411 36.5667 89.0411 62.3646C89.0411 88.1625 103.431 103.724 127.218 103.724C151.006 103.724 165.396 88.1625 165.396 62.3646C165.396 36.5667 151.006 21.0052 127.218 21.0052ZM127.218 31.9515C143.194 31.9515 152.768 43.3712 152.768 62.3055C152.768 81.2397 143.135 92.6594 127.218 92.6594C111.301 92.6594 101.669 81.2397 101.669 62.3055C101.669 43.3712 111.301 31.9515 127.218 31.9515ZM281.631 22.6027C271.705 22.6027 259.077 27.3955 254.143 38.1643C248.916 27.5138 238.05 22.6027 227.008 22.6027C217.258 22.6027 207.449 26.8629 201.752 36.5667L200.989 24.1411H189.947V103.665H202.575V61.2404C202.575 41.537 215.496 33.7266 225.951 33.7266C236.405 33.7266 244.57 39.6435 244.57 54.0809V103.665H257.197V60.1162C257.197 43.1345 268.239 33.7266 280.574 33.7266C290.97 33.7266 299.192 39.6435 299.192 54.0809V103.665H311.82V52.7792C311.82 31.774 296.843 22.6027 281.69 22.6027H281.631ZM383.182 85.8549C379.541 89.5234 375.488 91.7718 369.791 91.7718C362.86 91.7718 357.927 87.9258 357.927 80.1746V33.6082H387.118V22.6027H357.927V0L345.299 3.491V22.5436H329.499V33.5491H345.299V82.3639C345.475 97.8071 355.577 103.665 367.207 103.665C375.899 103.665 382.654 100.943 387.587 96.5054L383.182 85.8549ZM473.163 58.2227C473.163 37.6909 460.712 21.0052 437.805 21.0052C414.899 21.0052 400.568 36.5667 400.568 62.3646C400.568 88.1625 414.958 103.724 438.745 103.724C455.778 103.724 465.587 97.2154 471.578 86.3874L461.005 80.8255C458.186 88.4583 450.257 92.6002 438.745 92.6002C424.238 92.6002 414.605 83.2514 413.019 67.1573H472.517C472.811 64.9089 473.163 61.8913 473.163 58.2227ZM437.805 32.129C451.197 32.129 459.243 41.182 461.005 55.7968H413.196C415.075 40.8861 423.768 32.129 437.805 32.129Z"/></svg><span class="c-prikk" style="width:8px;height:8px"></span></a>
+  <span class="c-merke">Felles stil · versjon 0.1</span>
+ </header>
+
+ <section style="padding:var(--a8) 0 var(--a12)">
+  <p class="c-merke" style="margin-bottom:var(--a3)">Stil / Grunnlag</p>
+  <h1>Comte stil</h1>
+  <p class="c-ingress" style="margin-top:var(--a4)">Farger, skrift og byggeklosser for verktøyene våre, samlet i én fil. Verdiene er hentet fra Figma-biblioteket.</p>
+ </section>
+
+ <section class="c-seksjon">
+  <h2>Skrift</h2>
+  <div style="margin-top:var(--a4)">
+   <div class="linje"><span class="c-merke">Hovedtittel</span><div><p class="c-hoved">Main title</p><p class="c-liten">Manrope 800, versaler</p></div></div>
+   <div class="linje"><span class="c-merke">Tittel</span><div><p class="c-tittel">Article title</p><p class="c-liten">Source Sans 3 400, versaler</p></div></div>
+   <div class="linje"><span class="c-merke">Ingress</span><div><p class="c-ingress">Vi hjelper folk og organisasjoner med å forstå problemet før de løser det.</p><p class="c-liten">Playfair Display 400</p></div></div>
+   <div class="linje"><span class="c-merke">Brødtekst</span><div class="c-tekst"><p>Brødteksten settes i Source Sans 3 med god linjeavstand og en linjelengde på rundt 68 tegn, slik at lange guider er behagelige å lese på skjerm.</p><p class="c-liten">Source Sans 3 400</p></div></div>
+   <div class="linje"><span class="c-merke">Merketekst</span><div><p class="c-merke">Prosess / Noe</p><p class="c-liten" style="margin-top:6px">Source Sans 3 300, versaler, sperret</p></div></div>
+  </div>
+ </section>
+
+ <section class="c-seksjon">
+  <h2>Farger</h2>
+  <p class="c-merke" style="margin:var(--a4) 0 var(--a2)">Primær og bakgrunn</p><div class="prover"><div class="prove"><i style="background:#1F3A32"></i><b>Grønn</b><span>#1F3A32</span></div><div class="prove"><i style="background:#242423"></i><b>Sort</b><span>#242423</span></div><div class="prove"><i style="background:#F27887"></i><b>Korall</b><span>#F27887</span></div><div class="prove"><i style="background:#FF5252"></i><b>Rød</b><span>#FF5252</span></div><div class="prove"><i style="background:#F9F9ED"></i><b>Kritt</b><span>#F9F9ED</span></div></div><p class="c-merke" style="margin:var(--a4) 0 var(--a2)">Sekundær</p><div class="prover"><div class="prove"><i style="background:#CFAF46"></i><b>Gull</b><span>#CFAF46</span></div><div class="prove"><i style="background:#4F7C6C"></i><b>Dempet grønn</b><span>#4F7C6C</span></div><div class="prove"><i style="background:#5A7482"></i><b>Kjølig blå</b><span>#5A7482</span></div><div class="prove"><i style="background:#4F537A"></i><b>Indigo</b><span>#4F537A</span></div><div class="prove"><i style="background:#676160"></i><b>Varm grå</b><span>#676160</span></div><div class="prove"><i style="background:#C2B7B6"></i><b>Lys grå</b><span>#C2B7B6</span></div><div class="prove"><i style="background:#FBF6EF"></i><b>Krem</b><span>#FBF6EF</span></div><div class="prove"><i style="background:#FFD9D2"></i><b>Rosa</b><span>#FFD9D2</span></div></div><p class="c-merke" style="margin:var(--a4) 0 var(--a2)">Aksent</p><div class="prover"><div class="prove"><i style="background:#FFFF00"></i><b>Gul</b><span>#FFFF00</span></div><div class="prove"><i style="background:#FFFF5A"></i><b>Lys gul</b><span>#FFFF5A</span></div><div class="prove"><i style="background:#C7CC00"></i><b>Gulgrønn</b><span>#C7CC00</span></div><div class="prove"><i style="background:#C50E29"></i><b>Dyp rød</b><span>#C50E29</span></div></div>
+ </section>
+
+ <section class="c-seksjon">
+  <h2>Fargekombinasjoner</h2>
+  <p class="c-tekst" style="margin:var(--a3) 0 var(--a4)">Sett <code>data-tema</code> på et element for å bytte bakgrunn, tekst og aksent samlet.</p>
+  <div class="temaer"><div class="tema" data-tema="trygg-tillit"><p class="c-merke" style="color:inherit;opacity:.8">Trygg tillit</p><p class="c-under">Tittel i temaet <span class="c-prikk"></span></p><p class="c-liten" style="color:inherit">data-tema="trygg-tillit"</p></div><div class="tema" data-tema="bubblegum-mykt"><p class="c-merke" style="color:inherit;opacity:.8">Bubblegum mykt</p><p class="c-under">Tittel i temaet <span class="c-prikk"></span></p><p class="c-liten" style="color:inherit">data-tema="bubblegum-mykt"</p></div><div class="tema" data-tema="ren-innovasjon"><p class="c-merke" style="color:inherit;opacity:.8">Ren innovasjon</p><p class="c-under">Tittel i temaet <span class="c-prikk"></span></p><p class="c-liten" style="color:inherit">data-tema="ren-innovasjon"</p></div><div class="tema" data-tema="serios-framtid"><p class="c-merke" style="color:inherit;opacity:.8">Seriøs framtid</p><p class="c-under">Tittel i temaet <span class="c-prikk"></span></p><p class="c-liten" style="color:inherit">data-tema="serios-framtid"</p></div><div class="tema" data-tema="lek-og-energi"><p class="c-merke" style="color:inherit;opacity:.8">Lek og energi</p><p class="c-under">Tittel i temaet <span class="c-prikk"></span></p><p class="c-liten" style="color:inherit">data-tema="lek-og-energi"</p></div><div class="tema" data-tema="jordet-tillit"><p class="c-merke" style="color:inherit;opacity:.8">Jordet tillit</p><p class="c-under">Tittel i temaet <span class="c-prikk"></span></p><p class="c-liten" style="color:inherit">data-tema="jordet-tillit"</p></div><div class="tema" data-tema="mykt-seriost"><p class="c-merke" style="color:inherit;opacity:.8">Mykt seriøst</p><p class="c-under">Tittel i temaet <span class="c-prikk"></span></p><p class="c-liten" style="color:inherit">data-tema="mykt-seriost"</p></div><div class="tema" data-tema="dyp-lek"><p class="c-merke" style="color:inherit;opacity:.8">Dyp lek</p><p class="c-under">Tittel i temaet <span class="c-prikk"></span></p><p class="c-liten" style="color:inherit">data-tema="dyp-lek"</p></div><div class="tema" data-tema="kjolig-trygghet"><p class="c-merke" style="color:inherit;opacity:.8">Kjølig trygghet</p><p class="c-under">Tittel i temaet <span class="c-prikk"></span></p><p class="c-liten" style="color:inherit">data-tema="kjolig-trygghet"</p></div><div class="tema" data-tema="varmt-og-klokt"><p class="c-merke" style="color:inherit;opacity:.8">Varmt og klokt</p><p class="c-under">Tittel i temaet <span class="c-prikk"></span></p><p class="c-liten" style="color:inherit">data-tema="varmt-og-klokt"</p></div></div>
+ </section>
+
+ <section class="c-seksjon">
+  <h2>Byggeklosser</h2>
+  <div class="c-rad" style="margin:var(--a4) 0"><a class="c-knapp c-pil" href="#">Åpne guiden</a><a class="c-knapp c-knapp--lys" href="#">Skriv ut</a><a class="c-pille" href="#">Intervju</a><a class="c-pille" aria-pressed="true" href="#">Workshop</a></div>
+  <div class="c-rutenett">
+   <a class="c-kort" href="#"><p class="c-merke">Metode</p><h3>Kort med lenke</h3><p>Brukes til guider, verktøy og innganger.</p></a>
+   <div class="c-kort"><p class="c-merke">Metode</p><h3>Kort uten lenke</h3><p>Samme form, uten hover.</p></div>
+   <div><label class="c-etikett" for="f">Felt</label><input class="c-felt" id="f" placeholder="Hvem skal du jobbe med?"><div class="c-notis" style="margin-top:var(--a2)">Notis med aksentstrek.</div></div>
+  </div>
+ </section>
+
+ <section class="c-seksjon">
+  <h2>Bruk</h2>
+  <div class="c-tekst" style="margin-top:var(--a3)"><p>Lenk til <code>/comte.css</code> og skriftene fra Google Fonts. Klassene starter med <code>c-</code>, så de kolliderer ikke med stilen et verktøy har fra før.</p></div>
+ </section>
+</div>
+</body>
+</html>
