@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Comte Ramme</title>
+</head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
+<style>
+/* Layout: preview stage on the left (sticky on desktop), a single control column on the right; stacks to one column under 900px. Flat surfaces, no shadows, typography carries hierarchy. */
+:root{
+  --bg:#F6F6F1; --panel:#FFFFFF; --stage:#E8E8E0; --fg:#1A1A1A; --muted:#7A7A73; --line:#DCDCD3;
+  --field:#F2F2EC; --accent:#FF5252; --accent-fg:#1A1A1A;
+  --font:"Aeonik","Instrument Sans",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#151514; --panel:#1E1E1C; --stage:#0E0E0D; --fg:#F1F1EA; --muted:#8E8E86; --line:#2E2E2A; --field:#262624; --accent:#FF5252; --accent-fg:#1A1A1A; color-scheme:dark }
+}
+:root[data-theme="dark"]{ --bg:#151514; --panel:#1E1E1C; --stage:#0E0E0D; --fg:#F1F1EA; --muted:#8E8E86; --line:#2E2E2A; --field:#262624; --accent:#FF5252; --accent-fg:#1A1A1A; color-scheme:dark }
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.app{min-height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:20px 24px 14px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:22px;font-weight:400;letter-spacing:-.01em}
+header h1 i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:.25em}
+header p{margin:0;color:var(--muted);font-size:13px}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0;flex:1;min-height:0}
+.stage-col{padding:24px;min-width:0}
+.stage{position:sticky;top:24px;background:var(--stage);height:min(78vh,760px);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;touch-action:none}
+.stage.drop{outline:2px dashed var(--accent);outline-offset:-8px}
+.stage canvas{display:block;max-width:100%;max-height:100%;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage canvas.dragging{cursor:grabbing}
+.stage .hint{position:absolute;left:16px;bottom:12px;font-size:12px;color:var(--muted);pointer-events:none}
+.stage .badge{position:absolute;right:16px;top:12px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;pointer-events:none}
+
+.panel{border-left:1px solid var(--line);background:var(--panel);padding:8px 24px 32px;min-width:0}
+section{padding:18px 0;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+h2{margin:0 0 12px;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:10px}
+label.lbl{font-size:13px;color:var(--muted)}
+.help{font-size:12px;color:var(--muted);margin:0}
+.warn{color:var(--accent)}
+
+.upload{display:flex;align-items:center;gap:12px;padding:14px;background:var(--field);border:1px dashed var(--line)}
+.upload input{position:absolute;opacity:0;width:0;height:0}
+.upload .meta{min-width:0;flex:1}
+.upload .meta b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upload .meta span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.btn{border:1px solid var(--line);background:var(--panel);padding:8px 12px;border-radius:2px;line-height:1.2}
+.btn:hover{border-color:var(--fg)}
+.btn.primary{background:var(--fg);color:var(--bg);border-color:var(--fg);padding:12px 16px;width:100%;font-weight:500}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.primary[disabled]{opacity:.5;cursor:default}
+.btn.small{padding:5px 9px;font-size:12px}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel);padding:6px 10px;border-radius:2px;font-size:13px;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 12px;font-size:13px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+
+.num{display:flex;align-items:center;gap:6px;background:var(--field);border:1px solid transparent;padding:0 8px;border-radius:2px}
+.num:focus-within{border-color:var(--fg)}
+.num input{width:6ch;border:0;background:transparent;padding:7px 0;text-align:right;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.num input::-webkit-outer-spin-button,.num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.num span{font-size:12px;color:var(--muted)}
+.x{color:var(--muted)}
+
+input[type=range]{width:100%;accent-color:var(--fg);margin:6px 0}
+.readout{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);min-width:7ch;text-align:right}
+
+.pairs{display:flex;flex-wrap:wrap;gap:8px}
+.pair{width:44px;height:30px;border:1px solid var(--line);position:relative;border-radius:2px;padding:0;background:var(--f)}
+.pair::after{content:"";position:absolute;right:6px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--a)}
+.pair[aria-pressed="true"]{outline:2px solid var(--fg);outline-offset:1px}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.color{display:flex;align-items:center;gap:8px;background:var(--field);padding:6px 8px;border-radius:2px}
+.color input[type=color]{width:26px;height:26px;border:1px solid var(--line);padding:0;background:none;border-radius:2px}
+.color input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.color input[type=color]::-webkit-color-swatch{border:0}
+.color .hex{flex:1;border:0;background:transparent;font-family:var(--mono);font-size:12px;text-transform:uppercase;min-width:0}
+.color small{display:block;font-size:11px;color:var(--muted)}
+
+.export .row{margin-bottom:10px}
+select{background:var(--field);border:1px solid transparent;padding:7px 8px;border-radius:2px}
+.status{min-height:1.4em;font-size:12px;color:var(--muted);margin-top:8px}
+
+@media (max-width:900px){
+  .main{grid-template-columns:1fr}
+  .stage-col{padding:16px}
+  .stage{position:relative;top:0;height:min(58vh,520px)}
+  .panel{border-left:0;border-top:1px solid var(--line);padding:8px 16px 32px}
+  header{padding:16px}
+}
+@media (prefers-reduced-motion:no-preference){ .btn,.chip,.seg button{transition:background .12s,border-color .12s,color .12s} }
+</style>
+
+<div class="app">
+  <header>
+    <h1>Comte Ramme<i aria-hidden="true"></i></h1>
+    <p>Last opp et bilde, velg utsnitt, hent ut med rammen på.</p>
+  </header>
+
+  <div class="main">
+    <div class="stage-col">
+      <div class="stage" id="stage">
+        <canvas id="preview" width="10" height="10" aria-label="Forhåndsvisning med ramme"></canvas>
+        <div class="badge" id="badge"></div>
+        <div class="hint" id="hint">Dra i bildet for å flytte utsnittet · rull for å zoome</div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <section>
+        <h2>Bilde</h2>
+        <label class="upload" for="file">
+          <input type="file" id="file" accept="image/*">
+          <div class="meta"><b id="fname">Eksempelbilde</b><span id="fdims">Velg fil, slipp et bilde på forhåndsvisningen, eller lim inn</span></div>
+          <span class="btn small">Velg fil</span>
+        </label>
+      </section>
+
+      <section>
+        <h2>Utsnitt</h2>
+        <div class="stack">
+          <div class="chips" id="ratios"></div>
+          <div class="row">
+            <div class="num"><input type="number" id="outW" min="50" max="12000" step="1" aria-label="Bredde"><span>px</span></div>
+            <span class="x">×</span>
+            <div class="num"><input type="number" id="outH" min="50" max="12000" step="1" aria-label="Høyde"><span>px</span></div>
+            <button class="btn small" id="resetCrop" type="button">Nullstill</button>
+          </div>
+          <div>
+            <div class="row between"><label class="lbl" for="zoom">Zoom</label><span class="readout" id="zoomOut">1,00×</span></div>
+            <input type="range" id="zoom" min="1" max="4" step="0.01" value="1">
+          </div>
+          <p class="help" id="scaleNote"></p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Ramme</h2>
+        <div class="stack">
+          <div class="row between">
+            <label class="lbl">Plassering</label>
+            <div class="seg" id="placement">
+              <button type="button" data-v="inside" aria-pressed="true">Innenfor bildet</button>
+              <button type="button" data-v="outside" aria-pressed="false">Utenfor bildet</button>
+            </div>
+          </div>
+          <div>
+            <div class="row between">
+              <label class="lbl" for="sPct">Tykkelse</label>
+              <div class="seg" id="sMode">
+                <button type="button" data-v="rel" aria-pressed="true">% av korteste side</button>
+                <button type="button" data-v="px" aria-pressed="false">px</button>
+              </div>
+            </div>
+            <div id="relBox">
+              <input type="range" id="sPct" min="1" max="12" step="0.05" value="4.14">
+            </div>
+            <div class="row between">
+              <div class="num" id="pxBox"><input type="number" id="sPx" min="1" max="2000" step="1" aria-label="Tykkelse i piksler"><span>px</span></div>
+              <span class="readout" id="sOut"></span>
+            </div>
+          </div>
+          <p class="help">Prikken og ordmerket ligger én tykkelse fra hjørnene, som i Figma-komponenten.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Farger</h2>
+        <div class="stack">
+          <div class="pairs" id="pairs"></div>
+          <div class="colors">
+            <label class="color"><input type="color" id="frameColor" value="#F9F9ED"><span style="min-width:0;flex:1"><input class="hex" id="frameHex" value="#F9F9ED" aria-label="Rammefarge hex"><small>Ramme</small></span></label>
+            <label class="color"><input type="color" id="accentColor" value="#FF5252"><span style="min-width:0;flex:1"><input class="hex" id="accentHex" value="#FF5252" aria-label="Logofarge hex"><small>Logo og prikk</small></span></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="export">
+        <h2>Eksport</h2>
+        <div class="row between">
+          <label class="lbl" for="format">Format</label>
+          <div class="row">
+            <select id="format"><option value="png">PNG</option><option value="jpg">JPG</option></select>
+            <select id="exportScale"><option value="1">1×</option><option value="2">2×</option></select>
+          </div>
+        </div>
+        <div class="row between"><span class="lbl">Størrelse</span><span class="readout" id="sizeOut"></span></div>
+        <button class="btn primary" id="download" type="button">Last ned</button>
+        <div class="status" id="status" role="status"></div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+// ---- Comte frame geometry, in units of s (the stroke width). From CB-LIBRARY / Frame 11: s = 53 px in a 2341 × 1281 frame.
+const UNIT = 53;
+const WM_D = "M38.1773 21.0052C14.3312 21.0052 0 36.5667 0 62.3646C0 88.1625 14.3899 103.724 38.1773 103.724C54.9166 103.724 66.2522 94.967 71.6558 80.3521L59.9677 76.2103C57.6183 86.6833 50.2178 92.6002 37.8836 92.6002C22.0841 92.6002 12.6279 81.2988 12.6279 62.4238C12.6279 43.5487 22.0841 32.1882 37.8836 32.1882C48.7494 32.1882 55.5626 37.7501 58.8517 47.9273L70.8335 42.1878C64.9601 29.1705 54.3879 21.0643 38.1773 21.0643V21.0052ZM127.218 21.0052C103.372 21.0052 89.0411 36.5667 89.0411 62.3646C89.0411 88.1625 103.431 103.724 127.218 103.724C151.006 103.724 165.396 88.1625 165.396 62.3646C165.396 36.5667 151.006 21.0052 127.218 21.0052ZM127.218 31.9515C143.194 31.9515 152.768 43.3712 152.768 62.3055C152.768 81.2397 143.135 92.6594 127.218 92.6594C111.301 92.6594 101.669 81.2397 101.669 62.3055C101.669 43.3712 111.301 31.9515 127.218 31.9515ZM281.631 22.6027C271.705 22.6027 259.077 27.3955 254.143 38.1643C248.916 27.5138 238.05 22.6027 227.008 22.6027C217.258 22.6027 207.449 26.8629 201.752 36.5667L200.989 24.1411H189.947V103.665H202.575V61.2404C202.575 41.537 215.496 33.7266 225.951 33.7266C236.405 33.7266 244.57 39.6435 244.57 54.0809V103.665H257.197V60.1162C257.197 43.1345 268.239 33.7266 280.574 33.7266C290.97 33.7266 299.192 39.6435 299.192 54.0809V103.665H311.82V52.7792C311.82 31.774 296.843 22.6027 281.69 22.6027H281.631ZM383.182 85.8549C379.541 89.5234 375.488 91.7718 369.791 91.7718C362.86 91.7718 357.927 87.9258 357.927 80.1746V33.6082H387.118V22.6027H357.927V0L345.299 3.491V22.5436H329.499V33.5491H345.299V82.3639C345.475 97.8071 355.577 103.665 367.207 103.665C375.899 103.665 382.654 100.943 387.587 96.5054L383.182 85.8549ZM473.163 58.2227C473.163 37.6909 460.712 21.0052 437.805 21.0052C414.899 21.0052 400.568 36.5667 400.568 62.3646C400.568 88.1625 414.958 103.724 438.745 103.724C455.778 103.724 465.587 97.2154 471.578 86.3874L461.005 80.8255C458.186 88.4583 450.257 92.6002 438.745 92.6002C424.238 92.6002 414.605 83.2514 413.019 67.1573H472.517C472.811 64.9089 473.163 61.8913 473.163 58.2227ZM437.805 32.129C451.197 32.129 459.243 41.182 461.005 55.7968H413.196C415.075 40.8861 423.768 32.129 437.805 32.129Z";
+const WM_W = 473.16333 / UNIT;   // wordmark width in s
+const WM_H = 103.72408 / UNIT;   // wordmark height in s
+const wmPath = new Path2D(WM_D);
+
+const RATIOS = [
+  {id:'original',label:'Original',r:null},
+  {id:'1:1',label:'1:1',r:1},
+  {id:'4:5',label:'4:5',r:4/5},
+  {id:'5:4',label:'5:4',r:5/4},
+  {id:'3:2',label:'3:2',r:3/2},
+  {id:'2:3',label:'2:3',r:2/3},
+  {id:'16:9',label:'16:9',r:16/9},
+  {id:'9:16',label:'9:16',r:9/16},
+  {id:'A-liggende',label:'A liggende',r:Math.SQRT2},
+  {id:'A-stående',label:'A stående',r:1/Math.SQRT2},
+];
+const PAIRS = [
+  {f:'#F9F9ED',a:'#FF5252',n:'Kritt og korall'},
+  {f:'#FF5252',a:'#F9F9ED',n:'Korall og kritt'},
+  {f:'#1A1A1A',a:'#F9F9ED',n:'Sort og kritt'},
+  {f:'#F9F9ED',a:'#1A1A1A',n:'Kritt og sort'},
+  {f:'#FFFFFF',a:'#FF5252',n:'Hvit og korall'},
+  {f:'#1A1A1A',a:'#FF5252',n:'Sort og korall'},
+];
+
+const S = {
+  img:null, iw:0, ih:0, name:'eksempelbilde', sample:true,
+  ratio:'original', outW:2400, outH:1600, zoom:1, panX:.5, panY:.5,
+  sMode:'rel', sPct:4.14, sPx:53, placement:'inside',
+  frameColor:'#F9F9ED', accentColor:'#FF5252', exportScale:1, format:'png'
+};
+
+const $ = id => document.getElementById(id);
+const stage=$('stage'), canvas=$('preview'), ctxP=canvas.getContext('2d');
+const nb = new Intl.NumberFormat('nb-NO');
+
+// ---- geometry
+function geom(W,H){
+  W = W||S.outW; H = H||S.outH;
+  const s = S.sMode==='rel' ? S.sPct/100*Math.min(W,H) : S.sPx;
+  const out = S.placement==='outside';
+  return {W,H,s,CW:out?W+2*s:W,CH:out?H+2*s:H,ix:out?s:0,iy:out?s:0};
+}
+function imageFit(g){
+  const base = Math.max(g.W/S.iw, g.H/S.ih) * S.zoom;
+  const dw=S.iw*base, dh=S.ih*base;
+  return {base,dw,dh,ox:g.ix+(g.W-dw)*S.panX, oy:g.iy+(g.H-dh)*S.panY};
+}
+
+// ---- drawing: ctx is already transformed so 1 unit = 1 output pixel
+function draw(ctx,g){
+  const {W,H,s,CW,CH,ix,iy}=g;
+  ctx.fillStyle=S.frameColor; ctx.fillRect(0,0,CW,CH);
+  if(S.img){
+    const f=imageFit(g);
+    ctx.save(); ctx.beginPath(); ctx.rect(ix,iy,W,H); ctx.clip();
+    ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+    ctx.drawImage(S.img,f.ox,f.oy,f.dw,f.dh);
+    ctx.restore();
+  }
+  // stroke, drawn inside the total bounds
+  ctx.fillStyle=S.frameColor;
+  ctx.fillRect(0,0,CW,s); ctx.fillRect(0,CH-s,CW,s); ctx.fillRect(0,0,s,CH); ctx.fillRect(CW-s,0,s,CH);
+  // top right: 3s tab, dot Ø s centred one s from top and right
+  ctx.fillRect(CW-3*s,0,3*s,3*s);
+  ctx.fillStyle=S.accentColor; ctx.beginPath(); ctx.arc(CW-1.5*s,1.5*s,s/2,0,Math.PI*2); ctx.fill();
+  // bottom left: wordmark padded one s on every side
+  const tw=(WM_W+2)*s, th=(WM_H+2)*s;
+  ctx.fillStyle=S.frameColor; ctx.fillRect(0,CH-th,tw,th);
+  ctx.save(); ctx.translate(s,CH-s-WM_H*s); ctx.scale(s/UNIT,s/UNIT); ctx.fillStyle=S.accentColor; ctx.fill(wmPath); ctx.restore();
+}
+
+let previewK=1, raf=0;
+function renderPreview(){
+  raf=0;
+  const g=geom();
+  const box=stage.getBoundingClientRect();
+  const k=Math.min((box.width-32)/g.CW,(box.height-32)/g.CH);
+  const dpr=Math.min(window.devicePixelRatio||1,3);
+  previewK=k;
+  canvas.style.width=(g.CW*k)+'px'; canvas.style.height=(g.CH*k)+'px';
+  canvas.width=Math.max(1,Math.round(g.CW*k*dpr)); canvas.height=Math.max(1,Math.round(g.CH*k*dpr));
+  ctxP.setTransform(k*dpr,0,0,k*dpr,0,0);
+  draw(ctxP,g);
+  updateReadouts(g);
+}
+function schedule(){ if(!raf) raf=requestAnimationFrame(renderPreview); }
+
+function updateReadouts(g){
+  const sPx=Math.round(g.s);
+  $('sOut').textContent = S.sMode==='rel' ? `${S.sPct.toFixed(2).replace('.',',')} % = ${nb.format(sPx)} px` : `${(g.s/Math.min(g.W,g.H)*100).toFixed(2).replace('.',',')} % av korteste side`;
+  if(S.sMode==='rel') $('sPx').value=sPx;
+  $('zoomOut').textContent=S.zoom.toFixed(2).replace('.',',')+'×';
+  const sc=S.exportScale;
+  $('sizeOut').textContent=`${nb.format(Math.round(g.CW*sc))} × ${nb.format(Math.round(g.CH*sc))} px`;
+  $('badge').textContent=`${nb.format(Math.round(g.CW))} × ${nb.format(Math.round(g.CH))}`;
+  if(S.img){
+    const f=imageFit(g);
+    const up=f.base*sc;
+    $('scaleNote').innerHTML = up>1.02
+      ? `<span class="warn">Bildet oppskaleres ${up.toFixed(2).replace('.',',')}× i eksporten.</span> Velg et mindre utsnitt eller lavere zoom for full skarphet.`
+      : `Utsnittet bruker ${Math.round(100/up)} % av kildens piksler – ingen oppskalering.`;
+  }
+}
+
+// ---- crop
+function applyRatio(id){
+  S.ratio=id;
+  const R=RATIOS.find(r=>r.id===id);
+  if(R && S.img){
+    if(R.r==null){S.outW=S.iw;S.outH=S.ih}
+    else if(S.iw/S.ih>R.r){S.outH=S.ih;S.outW=Math.round(S.ih*R.r)}
+    else {S.outW=S.iw;S.outH=Math.round(S.iw/R.r)}
+  }
+  $('outW').value=S.outW; $('outH').value=S.outH;
+  for(const b of $('ratios').children) b.setAttribute('aria-pressed',String(b.dataset.id===S.ratio));
+  schedule();
+}
+function customDims(){
+  const w=Math.max(50,Math.min(12000,parseInt($('outW').value,10)||S.outW));
+  const h=Math.max(50,Math.min(12000,parseInt($('outH').value,10)||S.outH));
+  S.outW=w; S.outH=h; S.ratio='custom';
+  for(const b of $('ratios').children) b.setAttribute('aria-pressed','false');
+  schedule();
+}
+
+// ---- image loading
+function setImage(img,name,sample){
+  S.img=img; S.iw=img.naturalWidth||img.width; S.ih=img.naturalHeight||img.height;
+  S.name=(name||'bilde').replace(/\.[^.]+$/,''); S.sample=!!sample;
+  S.zoom=1; S.panX=.5; S.panY=.5; $('zoom').value=1;
+  $('fname').textContent = sample ? 'Eksempelbilde' : name;
+  $('fdims').textContent = `${nb.format(S.iw)} × ${nb.format(S.ih)} px` + (sample?' · generert eksempel, last opp ditt eget':'');
+  applyRatio(S.ratio==='custom'?'original':S.ratio);
+}
+function loadFile(file){
+  if(!file || !file.type.startsWith('image/')){ setStatus('Filen er ikke et bilde.'); return }
+  const url=URL.createObjectURL(file);
+  const img=new Image();
+  img.onload=()=>{ setImage(img,file.name,false); URL.revokeObjectURL(url); setStatus(''); };
+  img.onerror=()=>{ setStatus('Kunne ikke lese bildet. Prøv PNG, JPG eller WebP.'); URL.revokeObjectURL(url); };
+  img.src=url;
+}
+function makeSample(){
+  const w=2400,h=1600,c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,w,h); g.addColorStop(0,'#5E7C8A'); g.addColorStop(.55,'#9FB3B8'); g.addColorStop(1,'#D9CDBA');
+  x.fillStyle=g; x.fillRect(0,0,w,h);
+  x.fillStyle='rgba(255,255,255,.18)';
+  for(let i=0;i<7;i++){ x.beginPath(); x.arc(300+i*290, 1050-Math.sin(i*1.2)*220, 90+((i*37)%110), 0, Math.PI*2); x.fill(); }
+  x.fillStyle='#3E5560'; x.beginPath(); x.moveTo(0,h); x.lineTo(0,1180); x.lineTo(520,1000); x.lineTo(1180,1240); x.lineTo(1700,1020); x.lineTo(w,1220); x.lineTo(w,h); x.closePath(); x.fill();
+  x.fillStyle='#2B3C45'; x.beginPath(); x.moveTo(0,h); x.lineTo(0,1400); x.lineTo(760,1280); x.lineTo(1500,1440); x.lineTo(w,1340); x.lineTo(w,h); x.closePath(); x.fill();
+  const img=new Image(); img.onload=()=>setImage(img,'eksempelbilde',true); img.src=c.toDataURL('image/png');
+}
+
+// ---- export
+function setStatus(t){ $('status').textContent=t }
+async function exportImage(){
+  if(!S.img) return;
+  const btn=$('download'); btn.disabled=true; setStatus('Tegner …');
+  try{
+    const g=geom(); const sc=S.exportScale;
+    const c=document.createElement('canvas');
+    c.width=Math.round(g.CW*sc); c.height=Math.round(g.CH*sc);
+    const x=c.getContext('2d'); x.setTransform(sc,0,0,sc,0,0);
+    if(S.format==='jpg'){ x.fillStyle='#fff'; x.fillRect(0,0,g.CW,g.CH) }
+    draw(x,g);
+    const type=S.format==='jpg'?'image/jpeg':'image/png';
+    const blob=await new Promise(res=>c.toBlob(res,type,0.92));
+    if(!blob) throw new Error('toBlob');
+    const filename=`${S.name}-comte-${c.width}x${c.height}.${S.format}`;
+    await deliver(blob,filename);
+  }catch(e){ setStatus('Eksporten feilet: '+(e&&e.message||e)); }
+  finally{ btn.disabled=false }
+}
+async function deliver(blob,filename){
+  // Inside claude.ai the page must hand the file to the viewer through the downloads capability; elsewhere a normal download link works.
+  if(window.claude && typeof window.claude.use==='function'){
+    const d=await window.claude.use('downloads');
+    if(d){
+      try{ await d.save({filename,data:blob}); setStatus(`Lagret ${filename}`); }
+      catch(e){ setStatus(e&&e.code==='declined' ? '' : 'Kunne ikke lagre her: '+(e&&e.message||e.code||e)); }
+      return;
+    }
+  }
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+  setStatus(`Lastet ned ${filename}`);
+}
+
+// ---- controls
+function buildChips(){
+  const box=$('ratios');
+  for(const r of RATIOS){
+    const b=document.createElement('button'); b.type='button'; b.className='chip'; b.dataset.id=r.id; b.textContent=r.label;
+    b.setAttribute('aria-pressed',String(r.id===S.ratio)); b.addEventListener('click',()=>applyRatio(r.id)); box.appendChild(b);
+  }
+  const pb=$('pairs');
+  PAIRS.forEach((p,i)=>{
+    const b=document.createElement('button'); b.type='button'; b.className='pair'; b.title=p.n; b.setAttribute('aria-label',p.n);
+    b.style.setProperty('--f',p.f); b.style.setProperty('--a',p.a); b.setAttribute('aria-pressed',String(i===0));
+    b.addEventListener('click',()=>{ setColors(p.f,p.a) }); pb.appendChild(b);
+  });
+}
+function setColors(f,a){
+  S.frameColor=f.toUpperCase(); S.accentColor=a.toUpperCase();
+  $('frameColor').value=S.frameColor; $('frameHex').value=S.frameColor;
+  $('accentColor').value=S.accentColor; $('accentHex').value=S.accentColor;
+  for(const b of $('pairs').children){
+    b.setAttribute('aria-pressed',String(b.style.getPropertyValue('--f').toUpperCase()===S.frameColor && b.style.getPropertyValue('--a').toUpperCase()===S.accentColor));
+  }
+  schedule();
+}
+function hexOk(v){ return /^#[0-9a-f]{6}$/i.test(v) }
+function seg(el,fn){
+  for(const b of el.querySelectorAll('button')) b.addEventListener('click',()=>{
+    for(const o of el.querySelectorAll('button')) o.setAttribute('aria-pressed',String(o===b));
+    fn(b.dataset.v);
+  });
+}
+
+buildChips();
+$('file').addEventListener('change',e=>loadFile(e.target.files[0]));
+$('outW').addEventListener('change',customDims); $('outH').addEventListener('change',customDims);
+$('resetCrop').addEventListener('click',()=>{ S.zoom=1;S.panX=.5;S.panY=.5;$('zoom').value=1;applyRatio('original') });
+$('zoom').addEventListener('input',e=>{ S.zoom=parseFloat(e.target.value); schedule() });
+seg($('placement'),v=>{ S.placement=v; schedule() });
+seg($('sMode'),v=>{ S.sMode=v; $('relBox').hidden=(v!=='rel'); if(v==='px'){ S.sPx=parseInt($('sPx').value,10)||S.sPx } schedule() });
+$('sPct').addEventListener('input',e=>{ S.sPct=parseFloat(e.target.value); schedule() });
+$('sPx').addEventListener('change',e=>{
+  const v=Math.max(1,Math.min(2000,parseInt(e.target.value,10)||53)); S.sPx=v; S.sMode='px';
+  for(const o of $('sMode').querySelectorAll('button')) o.setAttribute('aria-pressed',String(o.dataset.v==='px'));
+  $('relBox').hidden=true; schedule();
+});
+$('frameColor').addEventListener('input',e=>setColors(e.target.value,S.accentColor));
+$('accentColor').addEventListener('input',e=>setColors(S.frameColor,e.target.value));
+$('frameHex').addEventListener('change',e=>{ let v=e.target.value.trim(); if(!v.startsWith('#')) v='#'+v; if(hexOk(v)) setColors(v,S.accentColor); else e.target.value=S.frameColor });
+$('accentHex').addEventListener('change',e=>{ let v=e.target.value.trim(); if(!v.startsWith('#')) v='#'+v; if(hexOk(v)) setColors(S.frameColor,v); else e.target.value=S.accentColor });
+$('format').addEventListener('change',e=>{ S.format=e.target.value });
+$('exportScale').addEventListener('change',e=>{ S.exportScale=parseInt(e.target.value,10); schedule() });
+$('download').addEventListener('click',exportImage);
+
+// drag to pan, wheel to zoom, pinch to zoom
+let drag=null;
+canvas.addEventListener('pointerdown',e=>{ if(!S.img) return; drag={x:e.clientX,y:e.clientY,id:e.pointerId}; canvas.setPointerCapture(e.pointerId); canvas.classList.add('dragging') });
+canvas.addEventListener('pointermove',e=>{
+  if(!drag || e.pointerId!==drag.id) return;
+  const g=geom(), f=imageFit(g);
+  const dx=(e.clientX-drag.x)/previewK, dy=(e.clientY-drag.y)/previewK;
+  drag.x=e.clientX; drag.y=e.clientY;
+  if(f.dw>g.W+0.5) S.panX=Math.min(1,Math.max(0,S.panX - dx/(f.dw-g.W)));
+  if(f.dh>g.H+0.5) S.panY=Math.min(1,Math.max(0,S.panY - dy/(f.dh-g.H)));
+  schedule();
+});
+const endDrag=e=>{ if(drag && e.pointerId===drag.id){ drag=null; canvas.classList.remove('dragging') } };
+canvas.addEventListener('pointerup',endDrag); canvas.addEventListener('pointercancel',endDrag);
+canvas.addEventListener('wheel',e=>{ e.preventDefault(); S.zoom=Math.min(4,Math.max(1,S.zoom*Math.exp(-e.deltaY*0.0015))); $('zoom').value=S.zoom; schedule() },{passive:false});
+let pinch=null;
+stage.addEventListener('touchstart',e=>{ if(e.touches.length===2){ pinch={d:Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY),z:S.zoom}; drag=null } },{passive:true});
+stage.addEventListener('touchmove',e=>{ if(pinch && e.touches.length===2){ const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); S.zoom=Math.min(4,Math.max(1,pinch.z*d/pinch.d)); $('zoom').value=S.zoom; schedule() } },{passive:true});
+stage.addEventListener('touchend',()=>{ pinch=null });
+
+// drop and paste
+['dragenter','dragover'].forEach(t=>stage.addEventListener(t,e=>{ e.preventDefault(); stage.classList.add('drop') }));
+['dragleave','drop'].forEach(t=>stage.addEventListener(t,e=>{ e.preventDefault(); stage.classList.remove('drop') }));
+stage.addEventListener('drop',e=>{ const f=e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if(f) loadFile(f) });
+document.addEventListener('paste',e=>{ const items=e.clipboardData && e.clipboardData.items; if(!items) return; for(const it of items){ if(it.type.startsWith('image/')){ const f=it.getAsFile(); if(f) loadFile(new File([f],'utklipp.png',{type:f.type})); break } } });
+
+window.addEventListener('resize',schedule);
+if(window.ResizeObserver) new ResizeObserver(schedule).observe(stage);
+
+$('outW').value=S.outW; $('outH').value=S.outH; $('sPx').value=53;
+makeSample();
+})();
+</script>
+
+</body></html>
