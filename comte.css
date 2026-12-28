@@ -1,4 +1,4 @@
-/* Comte felles stil, versjon 0.1
+/* Comte felles stil, versjon 0.2
    Kilde: CB-LIBRARY i Figma, siden «comte 2026 // General brand assets» (type og farger),
    og fargenavnene i koden til comte.no. Endre verdier her, ikke i hvert verktøy.
    Skriftene lastes fra Google Fonts: Manrope 800, Playfair Display 400, Source Sans 3 300/400/700. */
@@ -104,3 +104,14 @@ a.c-kort:hover{background:var(--flate)}
 
 @media (prefers-reduced-motion:no-preference){.c-knapp,.c-pille,.c-kort{transition:background .12s,color .12s,border-color .12s}}
 @media print{body{background:#fff;color:#000;font-size:11pt}.c-ikke-print{display:none!important}}
+
+/* Logo og undermerke som fliser. Sett --l-bg, --l-fg og --l-prikk på flisa. */
+.c-logo{position:relative;display:flex;align-items:center;aspect-ratio:3.65/1;padding:0 9%;background:var(--l-bg,var(--bg));color:var(--l-fg,var(--fg));border-radius:0}
+.c-logo svg{width:44%;height:auto;fill:currentColor;display:block}
+.c-logo::after{content:"";position:absolute;right:6.5%;top:20%;width:4.6%;aspect-ratio:1;border-radius:50%;background:var(--l-prikk,var(--l-fg,var(--aksent)))}
+.c-merke-flis{position:relative;aspect-ratio:1;background:var(--l-bg,var(--bg));color:var(--l-fg,var(--fg))}
+.c-merke-flis svg{position:absolute;left:16%;bottom:16%;width:24%;height:auto;fill:currentColor}
+.c-merke-flis::after{content:"";position:absolute;right:16%;top:16%;width:16%;aspect-ratio:1;border-radius:50%;background:var(--l-prikk,var(--l-fg,var(--aksent)))}
+.c-merke-flis--bred{aspect-ratio:2.45/1}
+.c-merke-flis--bred svg{width:10%;left:13%;bottom:30%}
+.c-merke-flis--bred::after{width:6.5%;right:9%;top:18%}
